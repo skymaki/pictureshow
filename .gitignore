@@ -1,0 +1,20 @@
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 数据库文件（不要上传 SQLite 数据库）
+*.db
+
+# PyCharm 配置
+.idea/
+
+# 静态文件上传目录（如果不想上传用户图片）
+static/images/
+
+# 其他
+.DS_Store

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品管理后台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="container-fluid mt-3">
+    <h2>商品展示管理后台</h2>
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products"
+                    type="button">商品管理
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories"
+                    type="button">分类管理
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="colors-tab" data-bs-toggle="tab" data-bs-target="#colors" type="button">
+                颜色管理
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button">
+                规格管理
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="myTabContent">
+        <!-- 商品管理 -->
+        <div class="tab-pane fade show active" id="products" role="tabpanel">
+            <div class="mb-3">
+                <button class="btn btn-primary" onclick="showProductModal()">新增商品</button>
+                <div class="float-end">
+                    <input type="text" id="productSearch" placeholder="搜索商品名称"
+                           class="form-control d-inline-block w-auto">
+                    <select id="filterCategory" class="form-select d-inline-block w-auto" onchange="loadProducts()">
+                        <option value="">全部分类</option>
+                    </select>
+                </div>
+            </div>
+            <table class="table table-bordered table-hover" id="productTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>图片</th>
+                    <th>名称</th>
+                    <th>价格</th>
+                    <th>分类</th>
+                    <th>颜色</th>
+                    <th>规格</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 分类管理 -->
+        <div class="tab-pane fade" id="categories" role="tabpanel">
+            <div class="mb-3">
+                <button class="btn btn-primary" onclick="showCategoryModal()">新增分类</button>
+            </div>
+            <table class="table table-bordered" id="categoryTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>描述</th>
+                    <th>排序</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 颜色管理 -->
+        <div class="tab-pane fade" id="colors" role="tabpanel">
+            <div class="mb-3">
+                <button class="btn btn-primary" onclick="showColorModal()">新增颜色</button>
+            </div>
+            <table class="table table-bordered" id="colorTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>颜色代码</th>
+                    <th>排序</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 规格管理 -->
+        <div class="tab-pane fade" id="specs" role="tabpanel">
+            <div class="mb-3">
+                <button class="btn btn-primary" onclick="showSpecModal()">新增规格</button>
+            </div>
+            <table class="table table-bordered" id="specTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>值</th>
+                    <th>排序</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 商品表单模态框 -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">商品信息</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="mb-3"><label>名称</label><input type="text" class="form-control" id="productName"
+                                                                required></div>
+                    <div class="mb-3"><label>描述</label><textarea class="form-control" id="productDesc"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>商品图片</label>
+                        <div class="d-flex align-items-center mb-2">
+                            <input type="file" class="form-control" id="productImageFile" accept="image/*" multiple>
+                            <button type="button" class="btn btn-outline-secondary ms-2" id="uploadMultiBtn"
+                                    onclick="uploadMultiImages()">批量上传
+                            </button>
+                        </div>
+                        <div id="uploadStatus" class="form-text text-muted mt-1"></div>
+                        <!-- 图片列表 -->
+                        <div id="imageList" class="row g-2 mt-2">
+                            <!-- 动态生成的图片项将放在这里 -->
+                        </div>
+                        <input type="hidden" id="productImagesData" name="images_data">
+                    </div>
+                    <div class="mb-3"><label>价格</label><input type="number" step="0.01" class="form-control"
+                                                                id="productPrice"></div>
+                    <div class="mb-3"><label>分类</label><select class="form-select" id="productCategory"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label>颜色（可多选）</label>
+                        <select class="form-select" id="productColors" multiple size="5">
+                        </select>
+                        <small class="form-text text-muted">按住 Ctrl 键多选</small>
+                    </div>
+                    <div class="mb-3"><label>规格</label><select class="form-select" id="productSpec"></select></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveProduct()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分类表单模态框 -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">分类信息</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <input type="hidden" id="categoryId">
+                    <div class="mb-3">
+                        <label>名称</label>
+                        <input type="text" class="form-control" id="categoryName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>描述</label>
+                        <textarea class="form-control" id="categoryDesc" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>排序</label>
+                        <input type="number" class="form-control" id="categorySort" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 颜色表单模态框 -->
+<div class="modal fade" id="colorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">颜色信息</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="colorForm">
+                    <input type="hidden" id="colorId">
+                    <div class="mb-3">
+                        <label>颜色名称</label>
+                        <input type="text" class="form-control" id="colorName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>颜色代码 (如 #FF0000)</label>
+                        <input type="text" class="form-control" id="colorCode" placeholder="#RRGGBB">
+                    </div>
+                    <div class="mb-3">
+                        <label>排序</label>
+                        <input type="number" class="form-control" id="colorSort" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveColor()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 规格表单模态框 -->
+<div class="modal fade" id="specModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">规格信息</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="specForm">
+                    <input type="hidden" id="specId">
+                    <div class="mb-3">
+                        <label>规格名称 (如 尺寸、容量)</label>
+                        <input type="text" class="form-control" id="specName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>规格值 (如 S, 500ml)</label>
+                        <input type="text" class="form-control" id="specValue">
+                    </div>
+                    <div class="mb-3">
+                        <label>排序</label>
+                        <input type="number" class="form-control" id="specSort" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveSpec()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

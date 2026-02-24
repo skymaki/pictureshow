@@ -1,0 +1,12 @@
+.tab-content {
+    padding: 20px 0;
+}
+
+.table img {
+    max-width: 50px;
+    max-height: 50px;
+}
+
+.action-btn {
+    margin-right: 5px;
+}
